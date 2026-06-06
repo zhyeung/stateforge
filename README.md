@@ -242,8 +242,8 @@ StateForge 是一个**开源优先**的项目。我们欢迎所有形式的贡�
 -   **写测试**：我们追求 State 引擎和事件溯源 100% 测试覆盖
 -   **贡献代码**：从 `good first issue` 标签开始
 -   **讨论架构**：在 Discussions 区参与核心设计的讨论
--   **开发State**：使用[solomate-sandbox]来开发、测试state模板，你可以使用这个模板来完成自己的prd任务，也可以发布到[solomate]的市场
--   **开发基于本框架的Aagent工具**：solomate和solomate-sandbox生成的最终产物包含了state树和文档，Agent工具可以基于这个state树来实现设计和开发等任务
+-   **开发State**：使用[solomate-sandbox]来开发、测试state模板，你可以使用这个模板来完成自己的prd任务，也可以发布到[solomate]的市场（Sprint 5）
+-   **开发基于本框架的Agent工具**：solomate和solomate-sandbox生成的最终产物包含了state树和文档，Agent工具可以基于这个state树来实现设计和开发等任务
 
 ### 开发环境搭建
 
@@ -301,8 +301,7 @@ StateForge 采用 **GNU Affero General Public License v3 (AGPLv3)** 协议。
     <strong>StateForge</strong> — 锻造共识引擎，让 AI 可控、可追溯、可验证。
   </p>
   <p>
-    <a href="https://tomosolo.com">SoloMate 平台</a> ·
-    <a href="https://gitee.com/your_username/stateforge">Gitee</a> ·
-    <a href="https://github.com/your_username/stateforge">GitHub</a>
+    <a href="https://gitee.com/zhyeung/stateforge">Gitee</a> ·
+    <a href="https://gitee.com/zhyeung/solomate-sandbox">Gitee</a>
   </p>
 </div>
