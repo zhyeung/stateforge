@@ -15,11 +15,10 @@
 """
 
 import json
-from typing import Callable, Awaitable
+from typing import Awaitable, Callable
 
 from stateforge.providers.base import LLMProvider
-from stateforge.workflow.models import AgentStateDict, AgentDecision
-
+from stateforge.workflow.models import AgentDecision, AgentStateDict
 
 # ========== System Prompts ==========
 

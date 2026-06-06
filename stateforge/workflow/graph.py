@@ -19,13 +19,12 @@
     state/ 目录仍然禁止 import langgraph。
 """
 
-from typing import Optional
 
 from stateforge.providers.base import LLMProvider
-from stateforge.workflow.models import AgentStateDict, make_initial_state
+from stateforge.workflow.models import AgentStateDict
 from stateforge.workflow.nodes import (
-    explorer_node,
     confirmer_node,
+    explorer_node,
     summarizer_node,
 )
 
@@ -66,7 +65,7 @@ class AgentWorkflow:
             编译后的 LangGraph StateGraph，如果 langgraph 不可用则返回 None
         """
         try:
-            from langgraph.graph import StateGraph, END  # type: ignore
+            from langgraph.graph import END, StateGraph  # type: ignore
 
             workflow = StateGraph(AgentStateDict)
 

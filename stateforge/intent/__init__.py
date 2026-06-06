@@ -7,9 +7,9 @@
     第二层: LLM 兜底（规则层返回 vague 时调用轻量模型）
 """
 
-from stateforge.intent.models import IntentResult
 from stateforge.intent.classifier import IntentClassifier
 from stateforge.intent.llm_classifier import LLMIntentClassifier
+from stateforge.intent.models import IntentResult
 
 __all__ = [
     "IntentResult",

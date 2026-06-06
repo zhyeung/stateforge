@@ -7,14 +7,15 @@ Sprint 2 升级：支持可选的 LLM + RAG + Explorer Agent 接入。
 未配置 OPENAI_API_KEY 时完全回退到 Sprint 1 纯规则模式。
 """
 from dotenv import load_dotenv
+
 load_dotenv()
 
-import os
+import os  # noqa: E402
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect  # noqa: E402
 
-from stateforge.sandbox.session import ProjectSession
-from stateforge.sandbox.protocols import ClientMessage, ServerMessage
+from stateforge.sandbox.protocols import ClientMessage, ServerMessage  # noqa: E402
+from stateforge.sandbox.session import ProjectSession  # noqa: E402
 
 app = FastAPI(
     title="StateForge Sandbox",
@@ -27,9 +28,9 @@ _llm = None
 _rag_retriever = None
 if os.getenv("MOCK_LLM") == "true":
     from stateforge.providers.mock_llm import MockLLMProvider
-    from stateforge.rag.store import InMemoryVectorStore
-    from stateforge.rag.retriever import RAGRetriever
     from stateforge.rag.l1_cards import build_demo_l1_cards
+    from stateforge.rag.retriever import RAGRetriever
+    from stateforge.rag.store import InMemoryVectorStore
     llm = MockLLMProvider()
     vector_store = InMemoryVectorStore()
     rag = RAGRetriever(vector_store, llm)
@@ -38,9 +39,9 @@ if os.getenv("MOCK_LLM") == "true":
     print("✅ AI 已启用 (Mock 模式)")
 elif os.getenv("OPENAI_API_KEY"):
     from stateforge.providers.openai_llm import OpenAIProvider
-    from stateforge.rag.store import InMemoryVectorStore
-    from stateforge.rag.retriever import RAGRetriever
     from stateforge.rag.l1_cards import build_demo_l1_cards
+    from stateforge.rag.retriever import RAGRetriever
+    from stateforge.rag.store import InMemoryVectorStore
 
     _llm = OpenAIProvider(
         api_key=os.getenv("OPENAI_API_KEY"),

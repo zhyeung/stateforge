@@ -8,8 +8,8 @@
     domain = BUILTIN_DOMAINS["software/wechat-miniapp"]
 """
 
-from stateforge.domain.schemas import DomainDefinition, BUILTIN_DOMAINS
 from stateforge.domain.builder import DomainBuilder
+from stateforge.domain.schemas import BUILTIN_DOMAINS, DomainDefinition
 
 __all__ = [
     "DomainDefinition",

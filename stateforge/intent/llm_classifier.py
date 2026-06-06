@@ -8,7 +8,6 @@ Prompt 极简（< 200 Token），超时 5s，失败返回 vague。
 """
 
 import asyncio
-import json
 from typing import Optional
 
 from stateforge.intent.models import IntentResult
@@ -18,7 +17,8 @@ from stateforge.state.models import StateNode
 # 极简 Prompt 模板（< 200 Token）
 _INTENT_CLASSIFIER_PROMPT = """你是意图分类器。判断用户意图，只返回 JSON。
 
-意图选项: confirm, skip, select_option, modify, new_feature, dispute, query_status, provide_material, vague
+意图选项: confirm, skip, select_option, modify, new_feature,
+    dispute, query_status, provide_material, vague
 
 当前焦点: {focus_name}
 子选项: {children_names}
@@ -111,7 +111,7 @@ class LLMIntentClassifier:
                 self._llm.chat_json(messages, temperature=0.1, max_tokens=128),
                 timeout=self._timeout,
             )
-            
+
             intent = response.get("intent", "vague")
             confidence = response.get("confidence", 0.0)
 

@@ -10,8 +10,8 @@ import copy
 from typing import Optional
 
 from stateforge.events.store import InMemoryEventStore
-from stateforge.instruction.models import Instruction
 from stateforge.instruction.executor import InstructionExecutor
+from stateforge.instruction.models import Instruction
 from stateforge.intent.classifier import IntentClassifier
 from stateforge.sandbox.demo_tree import build_demo_tree
 from stateforge.sandbox.protocols import ClientMessage, ServerMessage
@@ -108,11 +108,10 @@ class ProjectSession:
         has_next = next_after is not None
 
         # Sprint 2: 如果有 RAG，检索相关风险卡片
-        rag_cards = []
         if self.rag and focus:
             try:
                 query = f"{focus.name} {focus.description}"
-                rag_cards = await self.rag.search_l1(query, top_k=3)
+                await self.rag.search_l1(query, top_k=3)
             except Exception:
                 pass
 
@@ -194,10 +193,10 @@ class ProjectSession:
             return [ServerMessage.text(f"匹配到选项「{matched_option}」，但未找到对应节点。")]
 
         if intent == "modify":
-            return [ServerMessage.text("收到修改需求。当前版本暂不支持修改操作，请先确认或跳过当前节点。")]
+            return [ServerMessage.text("收到修改需求。当前版本暂不支持修改操作。")]
 
         if intent == "new_feature":
-            return [ServerMessage.text("收到新增功能需求。当前版本暂不支持添加节点，请先完成现有节点的确认。")]
+            return [ServerMessage.text("收到新增功能需求。当前版本暂不支持添加节点。")]
 
         if intent == "dispute":
             return [ServerMessage.text("明白了，您对当前节点有疑问。请具体说明需要调整的内容。")]

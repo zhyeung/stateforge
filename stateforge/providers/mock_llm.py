@@ -11,7 +11,6 @@
 
 import json
 import re
-from typing import Optional
 
 from stateforge.providers.base import LLMProvider, LLMResponse
 
@@ -282,7 +281,7 @@ class MockLLMProvider(LLMProvider):
             2. 根据用户消息匹配预定义模板
             3. 注入上下文变量（如 focus_node_id）
         """
-        user_content = self._extract_user_content(messages)
+        self._extract_user_content(messages)
         system_content = self._extract_system_content(messages)
 
         # 尝试从消息中提取上下文变量（从 JSON 中）
@@ -326,7 +325,8 @@ class MockLLMProvider(LLMProvider):
 
         # 检查是否有选项选择意图
         if self._has_keywords(pure_input, ["选择", "选", "微信支付", "微信登录", "微信授权",
-                                                "手机号", "商品列表", "商品详情", "退款", "select"]):
+                                                "手机号", "商品列表", "商品详情",
+                                                "退款", "select"]):
             return self._build_select_response(pure_input, context)
         else:
             return self._inject_context(

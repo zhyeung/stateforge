@@ -4,9 +4,9 @@
 """
 
 from stateforge.sandbox.app import app
+from stateforge.sandbox.demo_tree import build_demo_tree
 from stateforge.sandbox.protocols import ClientMessage, ServerMessage
 from stateforge.sandbox.session import ProjectSession
-from stateforge.sandbox.demo_tree import build_demo_tree
 
 __all__ = [
     "app",

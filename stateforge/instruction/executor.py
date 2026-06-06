@@ -4,14 +4,12 @@ Agent 不直接操作 StateTree，而是通过 InstructionExecutor 统一执行�
 每条指令执行后自动生成 StateEvent 并写入 EventStore，确保事件溯源不可绕过。
 """
 
-from typing import Optional
 
 from stateforge.events.models import StateEvent
 from stateforge.events.store import EventStore
 from stateforge.instruction.models import Instruction
 from stateforge.state.models import StateNode
 from stateforge.state.tree import StateTree
-
 
 # 指令 action -> StateEvent event_type 映射
 _ACTION_EVENT_MAP: dict[str, str] = {

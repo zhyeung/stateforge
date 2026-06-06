@@ -7,7 +7,7 @@ Agent 不直接操作 StateTree，只输出 Instruction 列表。
 InstructionExecutor 负责执行指令并记录事件。
 """
 
-from typing import Annotated, Optional, TypedDict
+from typing import Optional, TypedDict
 
 from pydantic import BaseModel, Field
 

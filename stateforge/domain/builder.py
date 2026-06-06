@@ -4,11 +4,10 @@
 生成结果需经人工审核后方可发布到平台。
 """
 
-import json
 from typing import Optional
 
-from stateforge.providers.base import LLMProvider
 from stateforge.domain.schemas import DomainDefinition
+from stateforge.providers.base import LLMProvider
 
 # ========== 骨架生成 Prompt ==========
 

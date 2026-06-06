@@ -14,9 +14,8 @@ MVP 阶段：
 from typing import Optional
 
 from stateforge.providers.base import LLMProvider
-from stateforge.rag.models import RAGCard, Document
-from stateforge.rag.store import VectorStore, InMemoryVectorStore
-
+from stateforge.rag.models import Document, RAGCard
+from stateforge.rag.store import InMemoryVectorStore, VectorStore
 
 # 空文本的简单 embedding（全零向量，用于关键词匹配模式）
 # 生产环境应使用 OpenAI embeddings.create() 或本地模型

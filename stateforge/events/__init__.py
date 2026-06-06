@@ -4,8 +4,8 @@
 """
 
 from stateforge.events.models import StateEvent
-from stateforge.events.store import EventStore, InMemoryEventStore
 from stateforge.events.project import ProjectState
+from stateforge.events.store import EventStore, InMemoryEventStore
 
 __all__ = [
     "StateEvent",

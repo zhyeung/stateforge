@@ -39,7 +39,7 @@ _USER_STORY_PROMPT = """你是一个软件需求分析师。为以下功能生�
 1. 生成 1-2 个用户故事
 2. 每个故事包含 2-3 条验收标准
 3. 使用中文
-4. 返回 JSON: {{"stories": [{{"role": "...", "want": "...", "value": "...", "acceptance_criteria": ["Given...", "When...", "Then..."]}}]}}
+4. 返回 JSON 格式，stories 数组包含 role/want/value/acceptance_criteria 字段
 """
 
 _PROJECT_OVERVIEW_PROMPT = """你是一个项目概述撰写专家。根据以下信息撰写项目概述（250-350 字）。
@@ -544,7 +544,7 @@ class CompilerAgent:
 
         lines.append("")
         lines.append("---")
-        lines.append(f"*本文档由 StateForge Compiler Agent 自动生成。*")
+        lines.append("*本文档由 StateForge Compiler Agent 自动生成。*")
 
         return "\n".join(lines)
 

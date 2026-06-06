@@ -116,12 +116,13 @@ StateForge 解决这个问题的方式非常直接：**把无限对话变成有�
 | 模块 | 职责 | 一句话 |
 |------|------|--------|
 | `stateforge.state` | State 树引擎 | 遍历、状态传播、约束检查——纯 Python，零 AI 依赖 |
-| `stateforge.workflow` | Agent 工作流编排 | 四角色 Agent（Explorer/Architect/Visualizer/Compiler）的 LangGraph 图 |
-| `stateforge.intent` | 意图分类 | 规则层（60-70%）+ 轻量模型（20-25%）+ 强模型兜底（5-10%） |
-| `stateforge.events` | 事件溯源 | 不可变事件流 + 回放重建 + GitFlow 分支管理 |
-| `stateforge.routing` | 输入路由 | 多模态归一化 + 多级缓存 + 分流决策 |
-| `stateforge.rag` | RAG 接口 | 三层知识库（L1 元数据 / L2 范式 / L0 语料）的检索抽象 |
-| `stateforge.sandbox` | 沙箱环境 | State 树可视化编辑器 + 对话模拟器 + 事件回放器 |
+| `stateforge.workflow` | Agent 工作流编排 | Explorer / Confirmer / Summarizer / Compiler 四角色 Agent |
+| `stateforge.intent` | 意图分类 | 规则层（60-70%）+ 轻量模型兜底（LLM Intent Classifier） |
+| `stateforge.events` | 事件溯源 | 不可变事件流 + 回放重建 + 时间点快照 |
+| `stateforge.providers` | 抽象基类 | LLMProvider / VectorStore / StorageBackend / EventBus 注入接口 |
+| `stateforge.rag` | RAG 检索 | 三层知识库（L1 元数据 / L2 范式 / 关键词触发 + 内存缓存） |
+| `stateforge.domain` | 多领域扩展 | 领域骨架生成 + 预置领域定义（软件 / 设计 / 海报） |
+| `stateforge.sandbox` | 沙箱环境 | WebSocket 对话后端 + 演示 State 树 + 意图分类端到端 |
 
 ---
 
@@ -133,6 +134,7 @@ StateForge **依赖** LangGraph 做 Agent 图编排，但提供了一整套 Lang
 -   **操作指令集**：Agent 不能直接改状态，必须通过 `add_child` / `confirm_node` 等指令，由引擎执行
 -   **确认分层**：L1（必确认）/ L2（建议确认）/ L3（自动填充）三级交互强度
 -   **事件溯源**：所有变更可回放、可审计、可分支
+-   **Compiler Agent**：所有节点确认后自动生成《软件功能规格书》Markdown
 
 **StateForge 是 LangGraph 的上层建筑——给通用图编排加上了"项目共识达成"的特定骨架。**
 
@@ -152,44 +154,48 @@ pip install stateforge
 from stateforge.state import StateNode, StateTree
 from stateforge.intent import IntentClassifier
 from stateforge.events import InMemoryEventStore, ProjectState
+import asyncio
 
-# 1. 创建一棵 State 树（硬编码示例）
-root = StateNode(
-    id="root",
-    name="微信商城",
-    description="基础微信商城需求确认",
-    level="L1",
-    children=[
-        StateNode(id="feat_user", name="用户系统", description="选择登录方式", level="L1", children=[
-            StateNode(id="login_phone", name="手机号登录", level="L2"),
-            StateNode(id="login_wx", name="微信授权登录", level="L2"),
-        ]),
-        StateNode(id="feat_pay", name="支付系统", level="L1", children=[
-            StateNode(id="pay_wx", name="微信支付", level="L2"),
-        ]),
-    ]
-)
+async def main():
+    # 1. 创建一棵 State 树（硬编码示例）
+    root = StateNode(
+        id="root",
+        name="微信商城",
+        description="基础微信商城需求确认",
+        level="L1",
+        children=[
+            StateNode(id="feat_user", name="用户系统", description="选择登录方式", level="L1", children=[
+                StateNode(id="login_phone", name="手机号登录", level="L2"),
+                StateNode(id="login_wx", name="微信授权登录", level="L2"),
+            ]),
+            StateNode(id="feat_pay", name="支付系统", level="L1", children=[
+                StateNode(id="pay_wx", name="微信支付", level="L2"),
+            ]),
+        ]
+    )
 
-# 2. 初始化引擎
-tree = StateTree(root)
-event_store = InMemoryEventStore()
-project = ProjectState("demo-project", event_store)
-classifier = IntentClassifier()
+    # 2. 初始化引擎
+    tree = StateTree(root)
+    event_store = InMemoryEventStore()
+    project = ProjectState("demo-project", event_store)
+    classifier = IntentClassifier()
 
-# 3. 主循环：找到当前聚焦点 → 模拟用户输入 → 更新状态
-while focus := tree.find_next_focus():
-    print(f"\n当前聚焦: [{focus.level}] {focus.name} - {focus.description}")
+    # 3. 主循环：找到当前聚焦点 → 模拟用户输入 → 更新状态
+    while focus := tree.find_next_focus():
+        print(f"\n当前聚焦: [{focus.level}] {focus.name} - {focus.description}")
 
-    # 模拟用户确认
-    intent = classifier.classify("好的，就这个", focus)
-    if intent.intent == "confirm":
-        tree.confirm_node(focus.id, source="user")
-        print(f"  ✅ 已确认: {focus.name}")
-    elif intent.intent == "skip":
-        tree.skip_node(focus.id)
-        print(f"  ⏭️ 已跳过: {focus.name}")
+        # 模拟用户确认
+        intent = await classifier.classify("好的，就这个", focus)
+        if intent.intent == "confirm":
+            tree.confirm_node(focus.id, source="user")
+            print(f"  ✅ 已确认: {focus.name}")
+        elif intent.intent == "skip":
+            tree.skip_node(focus.id)
+            print(f"  ⏭️ 已跳过: {focus.name}")
 
-print("\n🎉 所有项目确认完毕！")
+    print("\n🎉 所有项目确认完毕！")
+
+asyncio.run(main())
 ```
 
 **输出效果：**
@@ -218,9 +224,9 @@ print("\n🎉 所有项目确认完毕！")
 
 | Sprint | 目标 | 状态 |
 |--------|------|------|
-| **Sprint 1** | State 树引擎 + 事件溯源 + 意图分类规则层 + 沙箱骨架 | 🚧 进行中 |
-| **Sprint 2** | Agent 工作流接入 + RAG 检索 + 语义缓存 | 📋 计划中 |
-| **Sprint 3** | 多租户 + 通知系统 + GitFlow 分支 | 📋 计划中 |
+| **Sprint 1** | State 树引擎 + 事件溯源 + 意图分类规则层 + 沙箱骨架 | ✅ 完成 |
+| **Sprint 2** | LLM 意图分类兜底 + RAG 检索 + Explorer Agent 工作流 + 沙箱 AI 集成 | ✅ 完成 |
+| **Sprint 3** | Compiler Agent 交付物生成 + 多领域扩展配置 | ✅ 完成 |
 | **Sprint 4** | 模板市场 + 专家委员会 + 产能系统 | 📋 计划中 |
 
 ---
@@ -266,7 +272,7 @@ pytest
 -   Agent 只输出操作指令，由 `InstructionExecutor` 执行
 -   所有外部依赖通过抽象基类注入
 
-详见 [AGENT.md](AGENT.md)。
+详见 [AGENTS.md](../AGENTS.md)。
 
 ---
 

@@ -10,7 +10,6 @@ MVP 阶段使用内存向量库，纯 Python 实现余弦相似度搜索，
 
 import math
 from abc import ABC, abstractmethod
-from typing import Optional
 
 from stateforge.rag.models import Document
 

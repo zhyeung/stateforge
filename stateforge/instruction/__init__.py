@@ -4,8 +4,8 @@
 而是输出 Instruction，由 InstructionExecutor 统一执行并记录事件。
 """
 
-from stateforge.instruction.models import Instruction
 from stateforge.instruction.executor import InstructionExecutor
+from stateforge.instruction.models import Instruction
 
 __all__ = [
     "Instruction",

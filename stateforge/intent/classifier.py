@@ -116,14 +116,16 @@ class IntentClassifier:
         # 如果规则层已经给出了 vague 结果（含原因），保留它
         if rule_result is not None:
             return rule_result
-        
+
         print("LLM 模型未配置，返回 vague")
         return IntentResult(
             intent="vague", confidence=0.0,
             metadata={"reason": "no_rule_match_and_no_llm"}
         )
 
-    def classify_by_rules(self, text: str, focus_node: Optional[StateNode] = None) -> Optional[IntentResult]:
+    def classify_by_rules(
+        self, text: str, focus_node: Optional[StateNode] = None
+    ) -> Optional[IntentResult]:
         """基于规则进行意图分类
 
         Args:
@@ -240,7 +242,9 @@ class IntentClassifier:
             )
         return None
 
-    def _match_high_priority_keywords(self, text: str, focus_node: Optional[StateNode]) -> Optional[IntentResult]:
+    def _match_high_priority_keywords(
+        self, text: str, focus_node: Optional[StateNode]
+    ) -> Optional[IntentResult]:
         """匹配高优先级关键词（确认/跳过）"""
         if self._has_confirm_keywords(text):
             if focus_node is not None:

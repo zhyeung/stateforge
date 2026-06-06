@@ -14,10 +14,10 @@ MVP 阶段主要实现 L1 关键词触发匹配 + 内存缓存。
     cards = await retriever.search_l1("支付", "wechat-miniapp")
 """
 
-from stateforge.rag.models import RAGCard, Document
-from stateforge.rag.store import VectorStore, InMemoryVectorStore
-from stateforge.rag.retriever import RAGRetriever
 from stateforge.rag.l1_cards import build_demo_l1_cards
+from stateforge.rag.models import Document, RAGCard
+from stateforge.rag.retriever import RAGRetriever
+from stateforge.rag.store import InMemoryVectorStore, VectorStore
 
 __all__ = [
     "RAGCard",

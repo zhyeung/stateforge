@@ -19,16 +19,16 @@ from stateforge.instruction.executor import InstructionExecutor
 from stateforge.instruction.models import Instruction
 from stateforge.providers.base import LLMProvider
 from stateforge.state.tree import StateTree
+from stateforge.workflow.agents.compiler import CompileResult
 from stateforge.workflow.graph import AgentWorkflow
 from stateforge.workflow.models import (
     AgentContext,
     AgentDecision,
-    AgentStateDict,
     make_initial_state,
 )
 from stateforge.workflow.nodes import (
-    EXPLORER_SYSTEM_PROMPT,
     CONFIRMER_SYSTEM_PROMPT,
+    EXPLORER_SYSTEM_PROMPT,
     SUMMARIZER_SYSTEM_PROMPT,
 )
 
@@ -228,7 +228,7 @@ class AgentLoop:
             summary=summary,
         )
 
-    async def compile(self, domain: str = "software") -> "CompileResult":
+    async def compile(self, domain: str = "software") -> CompileResult:
         """Compiler 模式：从 State 树生成交付物文档
 
         当所有 L1/L2 节点确认完毕后，生成《软件功能规格书》Markdown。
@@ -239,8 +239,7 @@ class AgentLoop:
         Returns:
             CompileResult: 包含完整 Markdown 的编译结果
         """
-        from stateforge.workflow.agents.compiler import CompilerAgent, CompileResult as CR
-
+        from stateforge.workflow.agents.compiler import CompilerAgent
         compiler = CompilerAgent(llm_provider=self._llm)
         result = await compiler.compile(self._tree, domain=domain)
 
