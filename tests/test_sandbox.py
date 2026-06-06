@@ -653,3 +653,54 @@ class TestUnknownMessageType:
         )
         responses = await session.process_message(msg)
         assert responses[0].type == "error"
+
+class TestSandboxWithAI:
+    """测试 AI 链路的沙箱行为"""
+    
+    @pytest.fixture
+    def ai_session(self):
+        from stateforge.providers.mock_llm import MockLLMProvider
+        from stateforge.rag.store import InMemoryVectorStore
+        from stateforge.rag.retriever import RAGRetriever
+        from stateforge.rag.l1_cards import build_demo_l1_cards
+        
+        llm = MockLLMProvider()
+        vector_store = InMemoryVectorStore()
+        rag = RAGRetriever(vector_store, llm)
+        rag.load_l1_cards(build_demo_l1_cards())
+
+        return ProjectSession(project_id="test-ai-project",
+                              llm_provider=llm,
+                              rag_retriever=rag)
+    
+    @pytest.mark.asyncio
+    async def test_natural_language_gets_ai_reply(self, ai_session):
+        """自然语言输入触发 AI 回复"""
+        msg = ClientMessage(type="message", payload={"text": "我想加上分销功能"})
+        responses = await ai_session.process_message(msg)
+        
+        # 应该至少有一个 message 类型的回复
+        message_responses = [r for r in responses if r.type == "message"]
+        assert len(message_responses) > 0
+    
+    @pytest.mark.asyncio
+    async def test_keyword_still_works_with_ai(self, ai_session):
+        """配置了 AI 后，关键词仍然走确定性路径"""
+        focus = ai_session.tree.find_next_focus()
+        msg = ClientMessage(type="message", payload={"text": "好的"})
+        responses = await ai_session.process_message(msg)
+        
+        # 应该推进到了下一个节点（card 消息）
+        card_responses = [r for r in responses if r.type == "card"]
+        assert len(card_responses) > 0
+    
+    @pytest.mark.asyncio
+    async def test_no_api_key_falls_back_to_rules(self):
+        """未配置 AI 时，行为和 Sprint 1 一致"""
+        session = ProjectSession("test-no-ai")
+        msg = ClientMessage(type="message", payload={"text": "随便说点啥"})
+        responses = await session.process_message(msg)
+        
+        # 应该返回 vague 提示
+        message_responses = [r for r in responses if r.type == "message"]
+        assert any("不太确定" in r.payload.get("text", "") for r in message_responses)
